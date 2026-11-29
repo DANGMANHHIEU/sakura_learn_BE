@@ -1,0 +1,14 @@
+logging:
+  level:
+    vn.sakuralearn: DEBUG
+
+spring:
+  datasource:
+    password: postgres_dev
+
+app:
+  identity:
+    cookie-secure: false
+  billing:
+    payment:
+      hmac-secret: dev-webhook-secret

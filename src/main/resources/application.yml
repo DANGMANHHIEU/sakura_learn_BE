@@ -1,0 +1,86 @@
+server:
+  port: 8080
+  forward-headers-strategy: framework
+  shutdown: graceful
+
+spring:
+  application:
+    name: sakuralearn
+  threads:
+    virtual:
+      enabled: true
+  main:
+    banner-mode: "off"
+  servlet:
+    multipart:
+      max-file-size: 10MB
+      max-request-size: 11MB
+  jackson:
+    default-property-inclusion: non_null
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/sakuralearn}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:}
+    driver-class-name: org.postgresql.Driver
+    hikari:
+      maximum-pool-size: 20
+      minimum-idle: 5
+      idle-timeout: 300000
+      connection-timeout: 20000
+  jpa:
+    open-in-view: false
+    hibernate:
+      ddl-auto: none
+    properties:
+      hibernate:
+        jdbc:
+          time_zone: UTC
+          batch_size: 50
+        order_inserts: true
+        order_updates: true
+        default_batch_fetch_size: 50
+
+management:
+  endpoints:
+    web:
+      exposure:
+        include: health,info
+  endpoint:
+    health:
+      probes:
+        enabled: true
+      group:
+        readiness:
+          include: readinessState,moduleDatabases
+  metrics:
+    tags:
+      application: sakuralearn
+
+app:
+  cors:
+    allowed-origins: http://localhost:5173
+  security:
+    jwt:
+      issuer: sakuralearn
+  identity:
+    cookie-secure: true
+    cookie-same-site: Lax
+    access-token-ttl: 15m
+    refresh-token-ttl: 30d
+    login-max-attempts: 10
+    login-window: 15m
+  billing:
+    payment:
+      provider: generic-hmac
+      qr-url-template: https://img.vietqr.io/image/MOCK-0000-compact.png?amount={amount}&addInfo={content}
+    order-ttl: 15m
+    max-orders-per-hour: 5
+  rate-limit:
+    enabled: true
+    global-per-minute: 600
+    auth-per-minute: 20
+
+logging:
+  level:
+    vn.sakuralearn: INFO
+    org.springframework.web: INFO
