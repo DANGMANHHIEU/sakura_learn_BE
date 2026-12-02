@@ -1,0 +1,11 @@
+.git
+.gitignore
+.gradle
+.idea
+*.iml
+build
+out
+target
+*.log
+Dockerfile
+.dockerignore
