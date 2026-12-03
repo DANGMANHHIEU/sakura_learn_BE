@@ -96,7 +96,8 @@ class RegressionIT {
 
     String register() {
         Resp r = call("POST", "/api/v1/auth/register", null,
-                Map.of("email", "u" + UUID.randomUUID().toString().substring(0, 8) + "@example.com", "password", "Passw0rd!x", "fullName", "Test"));
+                Map.of("email", "u" + UUID.randomUUID().toString().substring(0, 8) + "@example.com",
+                        "password", "Passw0rd!x", "confirmPassword", "Passw0rd!x", "fullName", "Test"));
         assertThat(r.status()).isEqualTo(201);
         return r.text("accessToken");
     }
@@ -362,9 +363,19 @@ class RegressionIT {
 
     // ------------------------------------------------------------------ phiên
     @Test
+    void registerRequiresMatchingConfirmPassword() {
+        String email = "m" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
+        Resp r = call("POST", "/api/v1/auth/register", null,
+                Map.of("email", email, "password", "Passw0rd!x", "confirmPassword", "Passw0rd!y", "fullName", "Mismatch"));
+        assertThat(r.status()).isEqualTo(422);
+        assertThat(r.text("code")).isEqualTo("VALIDATION_FAILED");
+    }
+
+    @Test
     void refreshTokenReuseRevokesWholeFamily() throws Exception {
         String email = "r" + UUID.randomUUID().toString().substring(0, 8) + "@example.com";
-        call("POST", "/api/v1/auth/register", null, Map.of("email", email, "password", "Passw0rd!x", "fullName", "R"));
+        call("POST", "/api/v1/auth/register", null,
+                Map.of("email", email, "password", "Passw0rd!x", "confirmPassword", "Passw0rd!x", "fullName", "R"));
         HttpResponse<String> login = HTTP.send(HttpRequest.newBuilder(URI.create("http://localhost:" + port + "/api/v1/auth/login"))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(JSON.writeValueAsString(Map.of("email", email, "password", "Passw0rd!x")))).build(), HttpResponse.BodyHandlers.ofString());

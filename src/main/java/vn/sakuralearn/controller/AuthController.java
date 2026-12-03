@@ -27,7 +27,7 @@ class AuthController {
     static final String PATH = "/api/v1/auth";
 
     record LoginRequest(String email, String password) {}
-    record RegisterRequest(String email, String password, String fullName) {}
+    record RegisterRequest(String email, String password, String confirmPassword, String fullName) {}
     record AuthResponse(String accessToken, String tokenType, long expiresIn) {}
 
     private final AuthService auth;
@@ -37,7 +37,7 @@ class AuthController {
 
     @PostMapping("/register")
     ResponseEntity<AuthResponse> register(@RequestBody RegisterRequest b, HttpServletRequest req) {
-        return respond(HttpStatus.CREATED, auth.register(b.email(), b.password(), b.fullName(), client(req)));
+        return respond(HttpStatus.CREATED, auth.register(b.email(), b.password(), b.confirmPassword(), b.fullName(), client(req)));
     }
 
     @PostMapping("/login")

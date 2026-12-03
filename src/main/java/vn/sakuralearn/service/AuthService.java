@@ -56,13 +56,15 @@ public class AuthService {
     }
 
     // ---------------------------------------------------------------- register
-    public Session register(String emailRaw, String password, String fullNameRaw, ClientInfo ci) {
+    public Session register(String emailRaw, String password, String confirmPassword, String fullNameRaw, ClientInfo ci) {
         String email = TextNormalizer.normalize(emailRaw);
         String fullName = TextNormalizer.normalize(fullNameRaw);
         List<FieldError> errs = new java.util.ArrayList<>();
         if (email == null || email.length() > 254 || !EMAIL.matcher(email).matches()) errs.add(new FieldError("email", "Email không hợp lệ"));
         if (password == null || password.length() < 8) errs.add(new FieldError("password", "Mật khẩu tối thiểu 8 ký tự"));
         else if (password.getBytes(java.nio.charset.StandardCharsets.UTF_8).length > 72) errs.add(new FieldError("password", "Mật khẩu tối đa 72 byte"));
+        if (confirmPassword == null || confirmPassword.isEmpty()) errs.add(new FieldError("confirmPassword", "Vui lòng nhập lại mật khẩu"));
+        else if (password != null && !password.equals(confirmPassword)) errs.add(new FieldError("confirmPassword", "Mật khẩu xác nhận không khớp"));
         if (fullName == null || fullName.isEmpty()) errs.add(new FieldError("fullName", "Vui lòng nhập họ tên"));
         else if (fullName.length() > 120) errs.add(new FieldError("fullName", "Họ tên tối đa 120 ký tự"));
         if (!errs.isEmpty()) throw ApiException.validation(errs);
